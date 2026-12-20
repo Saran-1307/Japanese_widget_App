@@ -2,6 +2,7 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+  alias(libs.plugins.ksp)
 }
 
 android {
@@ -52,6 +53,20 @@ dependencies {
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.activity.compose)
+
+  //idk i added this it says phase 5
+  implementation(libs.androidx.glance)
+  implementation(libs.androidx.glance.appwidget)
+
+  //idk its phase 6 -> widgets 
+  implementation(libs.androidx.work.runtime)
+
+
+
+  // Room Database
+  implementation(libs.androidx.room.runtime)
+  implementation(libs.androidx.room.ktx)
+  ksp(libs.androidx.room.compiler)
 
   // Arch Components
   implementation(libs.androidx.lifecycle.runtime.compose)
