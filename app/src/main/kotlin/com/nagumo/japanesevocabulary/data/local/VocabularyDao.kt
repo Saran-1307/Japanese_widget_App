@@ -46,5 +46,20 @@ interface VocabularyDao {
     suspend fun deleteAllVocabulary()
 
     @Query("SELECT EXISTS(SELECT 1 FROM vocabulary WHERE kanji = :kanji)")
-suspend fun wordExists(kanji: String): Boolean
+    suspend fun wordExists(kanji: String): Boolean
+
+    @Query("""
+    UPDATE vocabulary
+    SET exampleJapanese = :japanese,
+        exampleReading = :reading,
+        exampleMeaning = :meaning
+    WHERE kanji = :kanji AND jlptLevel = :jlptLevel
+    """)
+    suspend fun updateExampleSentence(
+        kanji: String,
+        jlptLevel: String,
+        japanese: String,
+        reading: String,
+        meaning: String
+    )
 }

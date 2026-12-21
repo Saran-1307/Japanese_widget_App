@@ -13,7 +13,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.nagumo.japanesevocabulary.data.ExampleSentenceSeeder
+import com.nagumo.japanesevocabulary.data.VocabularyRepository
 import com.nagumo.japanesevocabulary.data.local.DatabaseInitializer
+import com.nagumo.japanesevocabulary.data.local.VocabularyDatabase
 import com.nagumo.japanesevocabulary.ui.theme.JapaneseVocabularyWidgetTheme
 import com.nagumo.japanesevocabulary.widget.VocabularyWidgetWorker
 import kotlinx.coroutines.launch
@@ -26,6 +29,15 @@ class MainActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             DatabaseInitializer.initialize(applicationContext)
+
+            val repository = VocabularyRepository(
+                VocabularyDatabase.getDatabase(applicationContext)
+                    .vocabularyDao()
+            )
+
+            repository.seedExampleSentences(
+                ExampleSentenceSeeder.examples
+            )
         }
 
         val refreshRequest =

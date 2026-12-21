@@ -61,6 +61,8 @@ dependencies {
   //idk its phase 6 -> widgets 
   implementation(libs.androidx.work.runtime)
 
+  //idk its phase 7 datastore
+  implementation(libs.androidx.datastore.preferences)
 
 
   // Room Database

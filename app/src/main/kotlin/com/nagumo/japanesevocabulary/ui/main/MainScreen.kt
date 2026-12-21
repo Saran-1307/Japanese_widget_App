@@ -22,6 +22,7 @@ private val CardNavy = Color(0xFF1C2948)
 private val Pink = Color(0xFFFF91B8)
 private val SoftWhite = Color(0xFFF5F5FA)
 private val Muted = Color(0xFFABB5CC)
+private val Green = Color(0xFF9AE6C0)
 
 private fun mascotFor(word: VocabularyEntity): String {
     return when (word.kanji) {
@@ -60,10 +61,57 @@ fun MainScreen(
     onItemClick: (NavKey) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var selectedTab by remember { mutableStateOf("Review") }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Navy)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            listOf("Review", "Library").forEach { tab ->
+                FilterChip(
+                    selected = selectedTab == tab,
+                    onClick = { selectedTab = tab },
+                    label = { Text(tab) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = Pink,
+                        selectedLabelColor = Navy,
+                        containerColor = CardNavy,
+                        labelColor = SoftWhite
+                    )
+                )
+            }
+        }
+
+        when (selectedTab) {
+            "Library" -> VocabularyListScreen(
+                modifier = Modifier.weight(1f)
+            )
+
+            else -> ReviewScreen(
+                onItemClick = onItemClick,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReviewScreen(
+    onItemClick: (NavKey) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val viewModel: VocabularyViewModel = viewModel()
 
     val vocabulary by viewModel.vocabulary.collectAsState()
     val dueVocabulary by viewModel.dueVocabulary.collectAsState()
+    val dailyStats by viewModel.dailyStats.collectAsState()
 
     val vocabularyQueue = remember {
         mutableStateListOf<Int>()
@@ -72,8 +120,8 @@ fun MainScreen(
     var initialized by remember { mutableStateOf(false) }
     var reviewCount by remember { mutableIntStateOf(0) }
     var knownCount by remember { mutableIntStateOf(0) }
+    var sessionTotal by remember { mutableIntStateOf(0) }
 
-    // Load words whose review time has arrived.
     LaunchedEffect(vocabulary) {
         if (!initialized && vocabulary.isNotEmpty()) {
             val now = System.currentTimeMillis()
@@ -84,6 +132,7 @@ fun MainScreen(
 
             vocabularyQueue.clear()
             vocabularyQueue.addAll(dueIds)
+            sessionTotal = dueIds.size
 
             initialized = true
         }
@@ -91,6 +140,12 @@ fun MainScreen(
 
     val currentWord = vocabulary.firstOrNull {
         it.id == vocabularyQueue.firstOrNull()
+    }
+
+    val progress = if (sessionTotal > 0) {
+        (reviewCount.toFloat() / sessionTotal).coerceIn(0f, 1f)
+    } else {
+        0f
     }
 
     fun answerWord(known: Boolean) {
@@ -126,7 +181,55 @@ fun MainScreen(
             letterSpacing = 2.sp
         )
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // DAILY STATISTICS
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = CardNavy
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(
+                    "DAILY PROGRESS",
+                    color = Pink,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.5.sp
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    DailyStat(
+                        label = "REVIEWS",
+                        value = "${dailyStats?.reviews ?: 0}",
+                        color = SoftWhite
+                    )
+
+                    DailyStat(
+                        label = "KNOWN",
+                        value = "${dailyStats?.known ?: 0}",
+                        color = Green
+                    )
+
+                    DailyStat(
+                        label = "AGAIN",
+                        value = "${dailyStats?.again ?: 0}",
+                        color = Pink
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
 
         if (!initialized) {
             Column(
@@ -151,8 +254,51 @@ fun MainScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(CardNavy, RoundedCornerShape(28.dp))
-                    .padding(22.dp)
+                    .padding(20.dp)
             ) {
+                // SESSION PROGRESS
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        "SESSION PROGRESS",
+                        color = Muted,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        "$reviewCount / $sessionTotal",
+                        color = Pink,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(7.dp),
+                    color = Pink,
+                    trackColor = Color(0xFF344466),
+                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    "${vocabularyQueue.size} words remaining",
+                    color = Muted,
+                    fontSize = 11.sp
+                )
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                // VOCABULARY CARD
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
@@ -193,7 +339,7 @@ fun MainScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
                 Text(
                     text = currentWord.category.uppercase(),
@@ -209,13 +355,13 @@ fun MainScreen(
                     fontWeight = FontWeight.SemiBold
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
                 HorizontalDivider(color = Color(0xFF3A4661))
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // Vocabulary statistics
+                // SESSION METRICS
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -243,7 +389,7 @@ fun MainScreen(
                         Text("KNOWN", color = Muted, fontSize = 10.sp)
                         Text(
                             "$knownCount",
-                            color = Color(0xFF9AE6C0),
+                            color = Green,
                             fontSize = 22.sp
                         )
                     }
@@ -258,8 +404,9 @@ fun MainScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
+                // ANSWER BUTTONS
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -280,7 +427,7 @@ fun MainScreen(
                         onClick = { answerWord(true) },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF9AE6C0),
+                            containerColor = Green,
                             contentColor = Navy
                         ),
                         shape = RoundedCornerShape(14.dp)
@@ -290,16 +437,17 @@ fun MainScreen(
                 }
             }
         } else {
+            // SESSION COMPLETED
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(CardNavy, RoundedCornerShape(28.dp))
-                    .padding(30.dp),
+                    .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text("🎉", fontSize = 52.sp)
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
                     "Session completed!",
@@ -314,7 +462,19 @@ fun MainScreen(
                     fontSize = 14.sp
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+
+                LinearProgressIndicator(
+                    progress = { 1f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(7.dp),
+                    color = Green,
+                    trackColor = Color(0xFF344466),
+                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
                     "Your next reviews will appear when they are due.",
@@ -322,18 +482,19 @@ fun MainScreen(
                     fontSize = 13.sp
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
                 Button(
                     onClick = {
                         val now = System.currentTimeMillis()
-                        val dueIds = dueVocabulary
+                        val dueIds = vocabulary
                             .filter { it.nextReviewTime <= now }
                             .map { it.id }
 
                         vocabularyQueue.clear()
                         vocabularyQueue.addAll(dueIds)
 
+                        sessionTotal = dueIds.size
                         reviewCount = 0
                         knownCount = 0
                     },
@@ -345,39 +506,77 @@ fun MainScreen(
                     Text("Refresh Due Words")
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
                 HorizontalDivider(color = Color(0xFF3A4661))
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    "DEBUG INFORMATION",
+                    "TODAY'S SUMMARY",
                     color = Pink,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    DailyStat(
+                        label = "REVIEWS",
+                        value = "${dailyStats?.reviews ?: 0}",
+                        color = SoftWhite
+                    )
+
+                    DailyStat(
+                        label = "KNOWN",
+                        value = "${dailyStats?.known ?: 0}",
+                        color = Green
+                    )
+
+                    DailyStat(
+                        label = "AGAIN",
+                        value = "${dailyStats?.again ?: 0}",
+                        color = Pink
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    "Total words: ${vocabulary.size}",
-                    color = SoftWhite,
-                    fontSize = 14.sp
-                )
-
-                Text(
-                    "Due words: ${dueVocabulary.size}",
-                    color = SoftWhite,
-                    fontSize = 14.sp
-                )
-
-                Text(
-                    "Queue words: ${vocabularyQueue.size}",
-                    color = SoftWhite,
-                    fontSize = 14.sp
+                    "Total vocabulary: ${vocabulary.size}",
+                    color = Muted,
+                    fontSize = 12.sp
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun DailyStat(
+    label: String,
+    value: String,
+    color: Color
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = label,
+            color = Muted,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = value,
+            color = color,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold
+        )
     }
 }

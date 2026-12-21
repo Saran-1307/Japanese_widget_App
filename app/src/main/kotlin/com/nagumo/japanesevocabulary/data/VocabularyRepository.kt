@@ -4,6 +4,7 @@ package com.nagumo.japanesevocabulary.data
 import com.nagumo.japanesevocabulary.data.local.VocabularyDao
 import com.nagumo.japanesevocabulary.data.local.VocabularyEntity
 import kotlinx.coroutines.flow.Flow
+import com.nagumo.japanesevocabulary.data.ExampleSentence
 
 class VocabularyRepository(
     private val vocabularyDao: VocabularyDao
@@ -52,4 +53,28 @@ class VocabularyRepository(
     suspend fun deleteAllVocabulary() {
         vocabularyDao.deleteAllVocabulary()
     }
+
+    suspend fun updateExampleSentence(
+        kanji: String,
+        jlptLevel: String,
+        japanese: String,
+        reading: String,
+        meaning: String
+    ) = vocabularyDao.updateExampleSentence(
+    kanji, jlptLevel, japanese, reading, meaning
+    )
+
+    suspend fun seedExampleSentences(
+    examples: List<ExampleSentence>
+    ) {
+    examples.forEach { example ->
+        vocabularyDao.updateExampleSentence(
+            kanji = example.kanji,
+            jlptLevel = example.jlptLevel,
+            japanese = example.japanese,
+            reading = example.reading,
+            meaning = example.meaning
+        )
+    }
+}
 }

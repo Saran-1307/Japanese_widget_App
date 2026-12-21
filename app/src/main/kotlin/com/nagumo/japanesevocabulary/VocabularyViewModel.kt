@@ -5,6 +5,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.nagumo.japanesevocabulary.data.VocabularyRepository
+import com.nagumo.japanesevocabulary.data.local.DailyStatsDataStore
 import com.nagumo.japanesevocabulary.data.local.VocabularyDatabase
 import com.nagumo.japanesevocabulary.data.local.VocabularyEntity
 import kotlinx.coroutines.delay
@@ -22,6 +23,14 @@ class VocabularyViewModel(application: Application) :
         .vocabularyDao()
 
     private val repository = VocabularyRepository(dao)
+
+    private val dailyStatsStore = DailyStatsDataStore(application)
+
+    val dailyStats = dailyStatsStore.stats.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = null
+    )
 
     // All vocabulary from Room.
     val vocabulary = repository.getAllVocabulary()
@@ -78,6 +87,8 @@ class VocabularyViewModel(application: Application) :
                     nextReviewTime = nextReviewTime
                 )
             )
+
+            dailyStatsStore.recordReview(known = true)
         }
     }
 
@@ -94,6 +105,8 @@ class VocabularyViewModel(application: Application) :
                     nextReviewTime = nextReviewTime
                 )
             )
+
+            dailyStatsStore.recordReview(known = false)
         }
     }
 
