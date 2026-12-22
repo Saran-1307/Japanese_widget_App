@@ -1,6 +1,8 @@
 
 package com.nagumo.japanesevocabulary.ui.main
 
+import com.nagumo.japanesevocabulary.ui.theme.AppPalette
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -24,12 +26,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val LibraryNavy = Color(0xFF101A35)
-private val LibraryCard = Color(0xFF1C2948)
-private val LibraryPink = Color(0xFFFF91B8)
-private val LibraryWhite = Color(0xFFF5F5FA)
-private val LibraryMuted = Color(0xFFABB5CC)
-private val LibraryGreen = Color(0xFF9AE6C0)
+private val LibraryNavy get() = AppPalette.current.background
+private val LibraryCard get() = AppPalette.current.card
+private val LibraryPink get() = AppPalette.current.accent
+private val LibraryWhite get() = AppPalette.current.text
+private val LibraryMuted get() = AppPalette.current.muted
+private val LibraryGreen get() = AppPalette.current.success
 
 @Composable
 fun VocabularyListScreen(
@@ -318,7 +320,7 @@ private fun VocabularyDetailScreen(
                 )
 
                 Spacer(modifier = Modifier.height(22.dp))
-                HorizontalDivider(color = Color(0xFF3A4661))
+                HorizontalDivider(color = AppPalette.current.track)
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
@@ -338,7 +340,7 @@ private fun VocabularyDetailScreen(
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
-                HorizontalDivider(color = Color(0xFF3A4661))
+                HorizontalDivider(color = AppPalette.current.track)
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Example sentence section
@@ -383,7 +385,7 @@ private fun VocabularyDetailScreen(
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
-                HorizontalDivider(color = Color(0xFF3A4661))
+                HorizontalDivider(color = AppPalette.current.track)
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
@@ -402,7 +404,7 @@ private fun VocabularyDetailScreen(
                 )
 
                 Spacer(modifier = Modifier.height(22.dp))
-                HorizontalDivider(color = Color(0xFF3A4661))
+                HorizontalDivider(color = AppPalette.current.track)
                 Spacer(modifier = Modifier.height(18.dp))
 
                 Text(

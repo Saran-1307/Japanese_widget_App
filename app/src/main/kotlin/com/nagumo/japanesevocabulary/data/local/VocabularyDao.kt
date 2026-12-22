@@ -18,6 +18,10 @@ interface VocabularyDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(words: List<VocabularyEntity>)
 
+    // Used only by CSV import to avoid replacing existing rows.
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertImportedWord(word: VocabularyEntity): Long
+
     @Update
     suspend fun updateVocabulary(word: VocabularyEntity)
 
@@ -45,15 +49,23 @@ interface VocabularyDao {
     @Query("DELETE FROM vocabulary")
     suspend fun deleteAllVocabulary()
 
-    @Query("SELECT EXISTS(SELECT 1 FROM vocabulary WHERE kanji = :kanji)")
-    suspend fun wordExists(kanji: String): Boolean
+    @Query("""
+        SELECT EXISTS(
+            SELECT 1 FROM vocabulary
+            WHERE kanji = :kanji AND jlptLevel = :jlptLevel
+        )
+    """)
+    suspend fun wordExists(
+        kanji: String,
+        jlptLevel: String
+    ): Boolean
 
     @Query("""
-    UPDATE vocabulary
-    SET exampleJapanese = :japanese,
-        exampleReading = :reading,
-        exampleMeaning = :meaning
-    WHERE kanji = :kanji AND jlptLevel = :jlptLevel
+        UPDATE vocabulary
+        SET exampleJapanese = :japanese,
+            exampleReading = :reading,
+            exampleMeaning = :meaning
+        WHERE kanji = :kanji AND jlptLevel = :jlptLevel
     """)
     suspend fun updateExampleSentence(
         kanji: String,
