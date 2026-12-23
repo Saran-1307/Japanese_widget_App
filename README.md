@@ -1,189 +1,252 @@
+<div align="center">
+
 # Japanese Vocabulary Widget
 
-<p align="center">
-  <strong>A focused Japanese vocabulary companion for Android.</strong><br>
-  Learn and review JLPT vocabulary at a glance, without opening a full study app.
-</p>
+**A lightweight Android vocabulary companion for Japanese learners.**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white" alt="Android">
-  <img src="https://img.shields.io/badge/Focus-Japanese%20Vocabulary-6C63FF" alt="Japanese vocabulary">
-  <img src="https://img.shields.io/badge/Levels-JLPT%20N5--N2-2563EB" alt="JLPT N5 to N2">
-  <img src="https://img.shields.io/badge/Status-In%20Development-orange" alt="In development">
-</p>
+Review Japanese vocabulary at a glance with a focused Android widget experience.
+
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
+[![Language](https://img.shields.io/badge/Language-Kotlin-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![UI](https://img.shields.io/badge/UI-XML%20Views-4285F4?logo=android&logoColor=white)](https://developer.android.com/develop/ui/views)
+[![Database](https://img.shields.io/badge/Storage-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![JLPT](https://img.shields.io/badge/Learning-JLPT%20N5--N2-2563EB)](https://www.jlpt.jp/)
+
+[Repository](https://github.com/Saran-1307/Japanese_widget_App) · [Report a Bug](https://github.com/Saran-1307/Japanese_widget_App/issues) · [Request a Feature](https://github.com/Saran-1307/Japanese_widget_App/issues)
+
+</div>
 
 ---
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Project Goals](#project-goals)
+- [Features](#features)
+- [Interface Design](#interface-design)
+- [Vocabulary Data Format](#vocabulary-data-format)
+- [Technology Stack](#technology-stack)
+- [Architecture and Workflow](#architecture-and-workflow)
+- [Getting Started](#getting-started)
+- [Project Structure](#project-structure)
+- [Configuration](#configuration)
+- [Roadmap](#roadmap)
+- [Testing](#testing)
+- [Contributing](#contributing)
+- [Security and Privacy](#security-and-privacy)
+- [License](#license)
+- [Author](#author)
+
 ## Overview
 
-**Japanese Vocabulary Widget** is an Android project designed to make Japanese vocabulary revision part of your everyday phone experience. It presents a vocabulary item in a compact, glanceable interface so learners can review readings and meanings during short breaks.
+**Japanese Vocabulary Widget** is an Android application project built to make Japanese vocabulary revision easier to access throughout the day. It is designed around a compact widget experience that presents a Japanese word, its pronunciation and its English meaning in a consistent, glanceable layout.
 
-The project focuses on a clean, distraction-free experience with a dark **Midnight Aurora** visual direction and a structured vocabulary display.
+The project uses **Kotlin**, **Android XML Views** and **SQLite**. Its visual direction is called **Midnight Aurora**, using a dark navy appearance with subtle cyan and violet accents.
 
-> Replace this overview with a short product demo or screenshot once you have captured the current build.
+The vocabulary content is intended to support JLPT learning levels from **N5 to N2**.
 
-## Highlights
+> **Implementation note:** This README distinguishes the confirmed project stack and design direction from features that still need implementation verification. Update the feature status and technical placeholders as the codebase evolves.
 
-- **JLPT-oriented learning:** vocabulary organised around JLPT levels (N5–N2).
-- **At-a-glance revision:** displays the Japanese word, reading, romaji and English meaning together.
-- **Compact visual layout:** a wide, rounded widget with a three-part information hierarchy.
-- **Midnight Aurora theme:** dark navy styling with subtle cyan/violet glass-inspired accents.
-- **Review actions:** the approved design includes **Known** and **Again** actions.
-- **Progress visibility:** the design reserves space for due/review counts and a countdown.
+## Project Goals
 
-*Feature note: keep only the bullets above that are implemented in the version you publish. If a feature is still planned, move it to the Roadmap section.*
+- Make Japanese vocabulary revision convenient during everyday phone use.
+- Present kanji, kana reading, romaji and English meaning in a clear hierarchy.
+- Organise vocabulary by JLPT level and category.
+- Provide a focused review experience without requiring learners to navigate a large study interface.
+- Keep the Android implementation maintainable and straightforward to extend.
 
-## Interface
+## Features
 
-The approved visual direction is a wide, rounded **4 × 1** layout:
+The following describes the intended product scope. Confirm each item against the current build before marking it as implemented.
 
-1. **Left:** Kanji and JLPT level badge.
-2. **Centre:** Hiragana/Katakana reading and romaji.
-3. **Right:** English meaning.
-4. **Review area:** due/review information and Known/Again actions, where supported by the current implementation.
+| Feature | Description | Status |
+|---|---|---|
+| Vocabulary widget | Compact Android widget for displaying a vocabulary item | Verify |
+| Japanese word display | Shows the vocabulary written form, including kanji where applicable | Verify |
+| Reading and romaji | Shows pronunciation support | Verify |
+| English meaning | Displays the word's English meaning | Verify |
+| JLPT vocabulary sets | Organises words by N5, N4, N3 and N2 | In progress / verify |
+| Vocabulary categories | Groups words into useful categories | Verify |
+| Known / Again review | Intended actions for recalling or revisiting a word | Planned / verify |
+| Review statistics | Intended due/review counts | Planned / verify |
+| Countdown display | Intended time-based widget element | Planned / verify |
 
-### Screenshots
+Change the status labels to match the actual release. Remove any feature that is not part of the project.
 
-Add screenshots from the actual running app here. GitHub supports relative image paths:
+## Interface Design
 
-```md
-![Vocabulary widget screenshot](docs/images/widget-preview.png)
-```
+This README intentionally uses documentation and diagrams rather than embedded screenshots. The interface is documented through its layout and design principles below.
 
-Suggested repository structure:
 
-```text
-.
-├── docs/
-│   └── images/
-│       ├── widget-preview.png
-│       └── app-preview.png
-├── app/
-├── README.md
-└── ...
-```
+The approved visual direction is a wide, rounded **4 × 1** widget with a dark **Midnight Aurora** theme.
 
-## Vocabulary format
+### Layout
 
-A vocabulary record can be represented with these fields:
+1. **Left section:** Japanese kanji or vocabulary form, with a JLPT level indicator.
+2. **Centre section:** Hiragana/Katakana reading and romaji.
+3. **Right section:** English meaning.
+4. **Review information:** Space for review counts, a countdown and Known/Again actions where implemented.
+
+### Design principles
+
+- **Glanceable:** Important vocabulary information should be readable quickly.
+- **Consistent:** The Japanese word, reading and meaning retain their intended positions.
+- **Minimal:** Avoid unnecessary controls and visual clutter.
+- **Distinctive:** Dark navy surfaces with subtle cyan/violet glass-inspired accents.
+- **Practical:** Keep frequently used review actions accessible.
+
+## Vocabulary Data Format
+
+A vocabulary entry is designed around the following fields:
 
 | Field | Description | Example |
 |---|---|---|
 | Japanese | Kanji or vocabulary form | 図書館 |
-| Reading | Hiragana/Katakana reading | としょかん |
+| Reading | Hiragana/Katakana pronunciation | としょかん |
 | Romaji | Latin transliteration | toshokan |
-| Meaning | English definition | Library |
-| JLPT level | Learning level | N4 |
+| Meaning | English meaning | Library |
+| JLPT | JLPT level | N4 |
 | Category | Vocabulary category | Places |
 | Emoji | Optional visual cue | 📚 |
 
-Example record:
+### CSV example
 
 ```csv
 Japanese,Reading,Romaji,Meaning,JLPT,Category,Emoji
 図書館,としょかん,toshokan,Library,N4,Places,📚
 ```
 
-## User flow
+Confirm the exact column names and import format against the app's vocabulary loader before using this as a production data file.
 
-```mermaid
-flowchart TD
-    A[Open the app] --> B[View vocabulary]
-    B --> C[Read kanji and pronunciation]
-    C --> D[Recall the meaning]
-    D --> E{Do you know the word?}
-    E -->|Yes| F[Mark Known]
-    E -->|Not yet| G[Mark Again]
-    F --> H[Continue reviewing]
-    G --> H
-    H --> B
-```
+## Technology Stack
 
-This diagram describes the intended review experience. Adjust the steps to match the behaviour currently implemented in the app.
-
-## Design principles
-
-- **Readable at a glance:** clear separation between the written form, pronunciation and meaning.
-- **Low visual noise:** a restrained dark palette and limited decorative effects.
-- **Consistent hierarchy:** vocabulary information stays in the same position.
-- **Fast interaction:** review actions should be easy to reach.
-- **Study-first experience:** the interface should support frequent, short revision sessions.
-
-## Technology
-
-The project is an Android application. Add or remove technologies below to reflect the actual dependencies and implementation in this repository.
-
-| Area | Technology |
+| Component | Technology |
 |---|---|
 | Platform | Android |
+| Programming language | Kotlin |
+| UI toolkit | Android XML Views |
+| Local database | SQLite |
 | Build system | Gradle |
 | Build configuration | Kotlin DSL (`.gradle.kts`) |
 
-### Confirm before publishing
+### Android configuration
 
-Fill in the exact technologies used by your current codebase:
+The exact SDK configuration should be read from `app/build.gradle.kts` in the repository.
 
-- Programming language: `Kotlin / Java / other`
-- UI toolkit: `Jetpack Compose / Android Views / other`
-- Local storage: `Room / SQLite / DataStore / none`
-- Minimum Android version: `API level`
-- Target Android version: `API level`
+| Setting | Value |
+|---|---|
+| `minSdk` | TODO: confirm from Gradle configuration |
+| `targetSdk` | TODO: confirm from Gradle configuration |
+| `compileSdk` | TODO: confirm from Gradle configuration |
+| JDK version | TODO: confirm required project version |
+| Package / namespace | TODO: confirm from Gradle configuration |
 
-Do not list a library or service here unless it is actually used by the project.
+### Dependencies
 
-## Getting started
+Add the actual dependencies from the app-level Gradle file here. Do not list libraries that are not used by the project.
+
+| Dependency | Purpose |
+|---|---|
+| TODO | TODO |
+
+## Architecture and Workflow
+
+The high-level learning workflow is shown below. It represents the intended user experience; adjust it if the implemented app follows a different flow.
+
+```mermaid
+flowchart TD
+    A[Launch application] --> B[Load vocabulary]
+    B --> C[Read Japanese word]
+    C --> D[Review kana and romaji]
+    D --> E[Recall English meaning]
+    E --> F{Know the word?}
+    F -->|Yes| G[Mark Known]
+    F -->|Not yet| H[Mark Again]
+    G --> I[Update review state]
+    H --> I
+    I --> J[Continue learning]
+```
+
+### Data flow
+
+```mermaid
+flowchart LR
+    A[Vocabulary data] --> B[Application logic]
+    B <--> C[(SQLite database)]
+    B --> D[Widget display]
+    D --> E[User review action]
+    E --> B
+```
+
+This is a conceptual overview, not a claim that every component or data flow has already been implemented. Update it to reflect the actual source-code architecture.
+
+## Getting Started
 
 ### Prerequisites
 
-- Android Studio or another compatible IDE.
-- Android SDK and the SDK platforms required by the project.
-- A compatible JDK.
-- Git.
+- Git
+- Android Studio or another compatible Android development environment
+- Android SDK versions required by the project
+- JDK version compatible with the project's Gradle configuration
+- Android device or emulator
 
-### Clone the repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<YOUR-USERNAME>/<YOUR-REPOSITORY>.git
-cd <YOUR-REPOSITORY>
+git clone https://github.com/Saran-1307/Japanese_widget_App.git
 ```
 
-### Open and run
-
-1. Open the cloned project in Android Studio or your compatible Android development environment.
-2. Allow Gradle to sync and download the required dependencies.
-3. Connect an Android device with USB debugging enabled, or start an Android emulator.
-4. Select the app run configuration.
-5. Build and run the project.
-
-If you prefer the command line, use the Gradle wrapper included in the repository:
+### 2. Open the project
 
 ```bash
-# Windows
-gradlew.bat assembleDebug
+cd Japanese_widget_App
+```
 
-# macOS / Linux
+Open the project root in Android Studio, then allow Gradle to sync and download the required dependencies.
+
+### 3. Run the application
+
+1. Connect an Android device with USB debugging enabled, or start an emulator.
+2. Select the application run configuration.
+3. Build and run the project.
+
+### 4. Build a debug APK
+
+On Windows:
+
+```bash
+gradlew.bat assembleDebug
+```
+
+On macOS/Linux:
+
+```bash
 ./gradlew assembleDebug
 ```
 
-The generated debug APK is normally located under:
+The debug APK is normally generated at:
 
 ```text
-app/build/outputs/apk/debug/
+app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Project structure
+## Project Structure
 
-The exact structure depends on the implementation. A typical Android Gradle project may look like this:
+The exact source tree has not yet been documented. The following is a guide; replace it with the actual folders and package names from the repository.
 
 ```text
-project-root/
+Japanese_widget_App/
 ├── app/
 │   ├── src/
 │   │   ├── main/
-│   │   │   ├── java/              # Application source code
-│   │   │   ├── res/               # Android resources
+│   │   │   ├── java/                 # Kotlin source files
+│   │   │   ├── res/
+│   │   │   │   ├── layout/           # XML layouts
+│   │   │   │   ├── drawable/         # Drawable resources
+│   │   │   │   ├── values/           # Themes, colours and strings
+│   │   │   │   └── ...
 │   │   │   └── AndroidManifest.xml
-│   │   └── test/                  # Unit tests, if present
+│   │   └── test/                     # Unit tests, if configured
 │   └── build.gradle.kts
 ├── gradle/
 ├── build.gradle.kts
@@ -193,93 +256,125 @@ project-root/
 └── README.md
 ```
 
-Update this tree to match the real package and source directories before publishing.
+## Configuration
+
+The project-specific configuration below needs confirmation from the repository:
+
+- Application ID / namespace: `TODO`
+- Minimum supported Android version: `TODO`
+- Target Android version: `TODO`
+- Required JDK version: `TODO`
+- Vocabulary source/import location: `TODO`
+- SQLite database schema and version: `TODO`
+
+Do not add secrets, signing credentials or private configuration values to the repository.
 
 ## Roadmap
 
-The following are potential project milestones. Mark an item complete only after it has been implemented and tested.
+The roadmap below is a planning checklist. Update it as work is completed.
 
-- [ ] Finalise and document the vocabulary data format.
-- [ ] Complete the JLPT vocabulary sets for N5, N4, N3 and N2.
-- [ ] Implement and verify the Known/Again review workflow.
-- [ ] Persist review progress between app sessions.
-- [ ] Add configurable vocabulary refresh behaviour.
-- [ ] Add tests for vocabulary loading and review-state handling.
-- [ ] Capture screenshots and a short demonstration of the release build.
-- [ ] Prepare a tagged GitHub release.
+- [ ] Verify and document the current widget implementation.
+- [ ] Finalise the JLPT vocabulary data format.
+- [ ] Prepare and validate vocabulary datasets for N5, N4, N3 and N2.
+- [ ] Verify SQLite schema, database creation and data persistence.
+- [ ] Implement or verify Known/Again review behaviour.
+- [ ] Implement or verify review progress tracking.
+- [ ] Implement or verify the countdown and refresh behaviour.
+- [ ] Add unit tests for vocabulary and review logic.
+- [ ] Test widget behaviour across supported Android versions.
+- [ ] Publish a versioned GitHub release.
 
-## Quality and project metrics
+## Repository Insights and Graphs
 
-GitHub can display repository activity and language statistics automatically. These badges use your repository URL, so replace the placeholders with your own account and repository.
+The following badges and graphs use this repository's GitHub identity.
+
+### Repository badges
 
 <p>
-  <img src="https://img.shields.io/github/last-commit/YOUR-USERNAME/YOUR-REPOSITORY?label=last%20commit" alt="Last commit">
-  <img src="https://img.shields.io/github/issues/YOUR-USERNAME/YOUR-REPOSITORY" alt="Open issues">
-  <img src="https://img.shields.io/github/stars/YOUR-USERNAME/YOUR-REPOSITORY" alt="GitHub stars">
-  <img src="https://img.shields.io/github/license/YOUR-USERNAME/YOUR-REPOSITORY" alt="License">
+  <img src="https://img.shields.io/github/last-commit/Saran-1307/Japanese_widget_App?label=last%20commit" alt="Last commit">
+  <img src="https://img.shields.io/github/issues/Saran-1307/Japanese_widget_App" alt="Open issues">
+  <img src="https://img.shields.io/github/stars/Saran-1307/Japanese_widget_App" alt="GitHub stars">
+  <img src="https://img.shields.io/github/forks/Saran-1307/Japanese_widget_App" alt="GitHub forks">
 </p>
 
-### Repository activity graph
+### Commit activity
 
-Replace `YOUR-USERNAME` and `YOUR-REPOSITORY` in the URL:
+[![Activity graph](https://github-readme-activity-graph.vercel.app/graph?username=Saran-1307&repo=Japanese_widget_App)](https://github.com/Saran-1307/Japanese_widget_App)
 
-```md
-[![Activity graph](https://github-readme-activity-graph.vercel.app/graph?username=YOUR-USERNAME&repo=YOUR-REPOSITORY)](https://github.com/YOUR-USERNAME/YOUR-REPOSITORY)
-```
+### GitHub language statistics
 
-### Languages graph
+[![Top languages](https://github-readme-stats.vercel.app/api/top-langs/?username=Saran-1307&layout=compact&theme=transparent)](https://github.com/Saran-1307)
 
-```md
-[![Top languages](https://github-readme-stats.vercel.app/api/top-langs/?username=YOUR-USERNAME&layout=compact)](https://github.com/YOUR-USERNAME)
-```
-
-These are dynamically generated GitHub profile/repository visualisations supplied by third-party services. They may take time to load and are not project performance metrics.
+> Graphs and badges are generated by external services and may take time to update. Language statistics reflect GitHub's repository analysis, not a manual technology declaration.
 
 ## Testing
 
-Document the tests that are actually available in the repository. For example:
+Document only test commands and test coverage that are configured in the project.
+
+Potential Gradle commands:
 
 ```bash
 # Run local unit tests
 gradlew.bat test
 
-# Run Android instrumentation tests (if configured)
+# Run connected Android instrumentation tests, if configured
 gradlew.bat connectedAndroidTest
 ```
 
-Record tested Android versions and devices here as you validate releases.
+Test coverage and supported Android versions: `TODO: document after verification`.
 
 ## Contributing
 
-Contributions, bug reports and suggestions are welcome.
+Suggestions, bug reports and improvements are welcome.
 
 1. Fork the repository.
-2. Create a feature branch: `git checkout -b feature/your-feature`.
-3. Commit your changes: `git commit -m "Add your feature"`.
-4. Push the branch: `git push origin feature/your-feature`.
-5. Open a pull request with a clear description and relevant screenshots.
+2. Create a branch:
 
-For substantial changes, open an issue first to discuss the proposed approach.
+   ```bash
+   git checkout -b feature/your-feature
+   ```
 
-## Security and privacy
+3. Make and test your changes.
+4. Commit with a descriptive message:
 
-Do not commit passwords, API keys, signing keys, private configuration files or personal data. Report security concerns privately to the repository owner rather than posting sensitive exploit details in a public issue.
+   ```bash
+   git commit -m "Add: describe your change"
+   ```
+
+5. Push your branch:
+
+   ```bash
+   git push origin feature/your-feature
+   ```
+
+6. Open a pull request with a clear explanation and screenshots where relevant.
+
+For larger changes, open an issue first to discuss the proposed implementation.
+
+## Security and Privacy
+
+- Never commit API keys, passwords, signing keys or private credentials.
+- Do not commit personal information or private user data.
+- Keep local machine configuration out of version control.
+- Report security concerns privately to the repository maintainer.
 
 ## License
 
-No license has been specified yet. Until a license is added to the repository, do not assume that others have permission to reuse, modify or distribute the code.
+**TODO: Choose and add a project license.**
 
-To make the project open source, choose a license, add its text in a `LICENSE` file, and update this section. Only add a license badge after the license is selected.
+Until a license is added, this repository does not grant blanket permission to copy, modify, redistribute or commercially use the source code. If you intend to publish the project as open source, add the full text of your chosen license in a `LICENSE` file.
 
 ## Author
 
-SARAN V
+**Saran V**
 
 - GitHub: [@Saran-1307](https://github.com/Saran-1307)
-- Project: [Japanese Vocabulary Widget](https://github.com/Saran-1307/Japanese_widget_App)
+- Repository: [Japanese_widget_App](https://github.com/Saran-1307/Japanese_widget_App)
 
 ---
 
-<p align="center">
-  Built to make consistent Japanese vocabulary revision easier, one word at a time.
-</p>
+<div align="center">
+
+Made with Kotlin for Japanese vocabulary learning.
+
+</div>
