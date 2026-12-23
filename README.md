@@ -105,14 +105,14 @@ A vocabulary entry is designed around the following fields:
 | Reading | Hiragana/Katakana pronunciation | としょかん |
 | Romaji | Latin transliteration | toshokan |
 | Meaning | English meaning | Library |
-| JLPT | JLPT level | N4 |
+| JLPT level | JLPT level | N4 |
 | Category | Vocabulary category | Places |
 | Emoji | Optional visual cue | 📚 |
 
 ### CSV example
 
 ```csv
-Japanese,Reading,Romaji,Meaning,JLPT,Category,Emoji
+Japanese,Reading,Romaji,Meaning,JLPT Level,Category,Emoji
 図書館,としょかん,toshokan,Library,N4,Places,📚
 ```
 
