@@ -1,7 +1,14 @@
 
 package com.nagumo.japanesevocabulary.ui.main
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.nagumo.japanesevocabulary.notification.VocabularyNotificationService
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -103,16 +110,16 @@ private fun MainScreenContent(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val vocabularyViewModel: VocabularyViewModel = viewModel()
-    var showSettings by remember { mutableStateOf(false) }
 
-    BackHandler(enabled = showSettings) {
-        showSettings = false
-    }
-    var selectedTab by remember { mutableStateOf("Review") }
+    var selectedSection by remember { mutableStateOf("Home") }
+    var selectedStudyTab by remember { mutableStateOf("Review") }
 
-    // Holds a word selected from Priority Training.
     var selectedPracticeWordId by remember {
         mutableStateOf<Int?>(null)
+    }
+
+    BackHandler(enabled = selectedSection == "Settings") {
+        selectedSection = "Home"
     }
 
     Column(
@@ -120,100 +127,86 @@ private fun MainScreenContent(
             .fillMaxSize()
             .background(Navy)
     ) {
+        // App header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (showSettings) Arrangement.Start else Arrangement.End
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            if (showSettings) {
-                IconButton(onClick = { showSettings = false }) {
-                    Text(
-                        text = "←",
-                        fontSize = 28.sp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-                Text(
-                    text = "Settings",
-                    color = SoftWhite,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            } else {
-                IconButton(onClick = { showSettings = true }) {
-                    Text(
-                        text = "⚙",
-                        fontSize = 24.sp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
+            Text(
+                text = "JLPT PREP",
+                color = SoftWhite,
+                fontSize = 25.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 2.sp
+            )
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            listOf(
-                "Review",
-                "Priority",
-                "Quiz",
-                "Games",
-                "Library",
-                "Statistics"
-            ).forEach { tab ->
+        // Main content
+        when (selectedSection) {
+            "Home" -> {
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    // Study section tabs
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("Review", "Priority", "Quiz", "Games")
+                            .forEach { tab ->
+                                FilterChip(
+                                    modifier = Modifier.weight(1f),
+                                    selected = selectedStudyTab == tab,
+                                    onClick = { selectedStudyTab = tab },
+                                    label = {
+                                        Text(
+                                            text = tab,
+                                            maxLines = 1,
+                                            fontSize = 10.sp
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = Pink,
+                                        selectedLabelColor = Navy,
+                                        containerColor = CardNavy,
+                                        labelColor = SoftWhite
+                                    )
+                                )
+                            }
+                    }
 
-                FilterChip(
-                    modifier = Modifier.weight(1f),
-                    selected = selectedTab == tab,
-                    onClick = { selectedTab = tab },
-                    label = {
-                        Text(
-                            text = tab,
-                            maxLines = 1,
-                            fontSize = 11.sp
+                    when (selectedStudyTab) {
+                        "Priority" -> PriorityTrainingScreen(
+                            onPracticeWord = { wordId ->
+                                selectedPracticeWordId = wordId
+                                selectedStudyTab = "Review"
+                            },
+                            modifier = Modifier.weight(1f)
                         )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Pink,
-                        selectedLabelColor = Navy,
-                        containerColor = CardNavy,
-                        labelColor = SoftWhite
-                    )
-                )
+
+                        "Quiz" -> QuizScreen(
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        "Games" -> MatchingGameScreen(
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        else -> ReviewScreen(
+                            onItemClick = onItemClick,
+                            practiceWordId = selectedPracticeWordId,
+                            onPracticeWordConsumed = {
+                                selectedPracticeWordId = null
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
             }
-        }
-
-        if (showSettings) {
-            ThemeSettingsScreen(
-                selectedTheme = selectedTheme,
-                onThemeSelected = { option ->
-                    previewTheme(option)
-                    scope.launch { context.saveAppTheme(option) }
-                },
-                vocabularyViewModel = vocabularyViewModel,
-                modifier = Modifier.weight(1f)
-            )
-        } else when (selectedTab) {
-            "Priority" -> PriorityTrainingScreen(
-                onPracticeWord = { wordId ->
-                    selectedPracticeWordId = wordId
-                    selectedTab = "Review"
-                },
-                modifier = Modifier.weight(1f)
-            )
-
-            "Quiz" -> QuizScreen(
-                modifier = Modifier.weight(1f)
-            )
-
-            "Games" -> MatchingGameScreen(
-                modifier = Modifier.weight(1f)
-            )
 
             "Library" -> VocabularyListScreen(
                 modifier = Modifier.weight(1f)
@@ -223,14 +216,58 @@ private fun MainScreenContent(
                 modifier = Modifier.weight(1f)
             )
 
-            else -> ReviewScreen(
-                onItemClick = onItemClick,
-                practiceWordId = selectedPracticeWordId,
-                onPracticeWordConsumed = {
-                    selectedPracticeWordId = null
+            "Settings" -> ThemeSettingsScreen(
+                selectedTheme = selectedTheme,
+                onThemeSelected = { option ->
+                    previewTheme(option)
+                    scope.launch {
+                        context.saveAppTheme(option)
+                    }
                 },
+                vocabularyViewModel = vocabularyViewModel,
                 modifier = Modifier.weight(1f)
             )
+        }
+
+        // Instagram-style bottom navigation
+        NavigationBar(
+            containerColor = CardNavy,
+            contentColor = SoftWhite
+        ) {
+            val navigationItems = listOf(
+                Triple("Home", "⌂", "Home"),
+                Triple("Library", "▤", "Library"),
+                Triple("Statistics", "▥", "Stats"),
+                Triple("Settings", "⚙", "Settings")
+            )
+
+            navigationItems.forEach { item ->
+                NavigationBarItem(
+                    selected = selectedSection == item.first,
+                    onClick = {
+                        selectedSection = item.first
+                    },
+                    icon = {
+                        Text(
+                            text = item.second,
+                            fontSize = 23.sp
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = item.third,
+                            fontSize = 10.sp
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = Pink,
+                        selectedTextColor = Pink,
+                        indicatorColor = Navy,
+                        unselectedIconColor = Muted,
+                        unselectedTextColor = Muted
+                    )
+                )
+            }
         }
     }
 }
@@ -1777,10 +1814,151 @@ private fun ThemeSettingsScreen(
             }
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(24.dp))
+
+        VocabularyNotificationSettings()
+
+        Spacer(Modifier.height(24.dp))
 
         VocabularyDataSettingsScreen(
             viewModel = vocabularyViewModel
         )
+    }
+}
+
+@Composable
+private fun VocabularyNotificationSettings() {
+
+    val context = LocalContext.current
+
+    fun startSession() {
+        VocabularyNotificationService.start(context)
+    }
+
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+
+            if (isGranted) {
+                startSession()
+            }
+        }
+
+    fun requestPermissionAndStart() {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+
+            val permissionGranted =
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+
+            if (permissionGranted) {
+                startSession()
+            } else {
+                notificationPermissionLauncher.launch(
+                    Manifest.permission.POST_NOTIFICATIONS
+                )
+            }
+
+        } else {
+            startSession()
+        }
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = CardNavy
+        )
+    ) {
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp)
+        ) {
+
+            Text(
+                text = "VOCABULARY NOTIFICATION",
+                color = Pink,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Text(
+                text = "Lock Screen Learning",
+                color = SoftWhite,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                text = "Keep Japanese vocabulary visible in an ongoing notification while you study.",
+                color = Muted,
+                fontSize = 14.sp,
+                lineHeight = 21.sp
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                text = "Words rotate approximately every 60 seconds. Android may delay background updates.",
+                color = Muted,
+                fontSize = 12.sp,
+                lineHeight = 18.sp
+            )
+
+            Spacer(Modifier.height(20.dp))
+
+            Button(
+                onClick = {
+                    requestPermissionAndStart()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Pink,
+                    contentColor = Navy
+                )
+            ) {
+                Text(
+                    text = "▶  Start Study Session",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            OutlinedButton(
+                onClick = {
+                    VocabularyNotificationService.stop(context)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = SoftWhite
+                )
+            ) {
+                Text(
+                    text = "■  Stop Study Session",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
+                )
+            }
+        }
     }
 }
